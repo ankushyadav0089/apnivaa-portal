@@ -1,0 +1,10 @@
+node_modules
+client/dist
+.data
+server/.env
+server/storage
+server/downloads
+qa-screenshots
+.git
+*.log
+.env.local

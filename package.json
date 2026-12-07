@@ -1,0 +1,29 @@
+{
+  "name": "qr-payment-portal",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "workspaces": [
+    "server",
+    "client"
+  ],
+  "scripts": {
+    "dev": "concurrently -n API,WEB -c blue,yellow \"npm run dev -w server\" \"npm run dev -w client\"",
+    "build": "npm run build -w client",
+    "start": "npm run start -w server",
+    "start:prod": "npm run build && npm run start:prod -w server",
+    "test": "npm run test -w server",
+    "db:init": "npm run db:init -w server",
+    "verify:download": "npm run verify:download -w server --",
+    "local:db:init": "node scripts/local-db.js init",
+    "local:db:start": "node scripts/local-db.js start",
+    "local:db:stop": "node scripts/local-db.js stop",
+    "local:db:status": "node scripts/local-db.js status"
+  },
+  "devDependencies": {
+    "concurrently": "^9.2.0"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}
