@@ -12,6 +12,7 @@ export const appConfig = {
   // Set VITE_QR_PLACEHOLDER=true only while using a placeholder image.
   upiQrImage: env.VITE_UPI_QR_IMAGE || '/upi-qr.jpeg',
   qrIsPlaceholder: (env.VITE_QR_PLACEHOLDER ?? 'false') === 'true',
+  documentLinkMinutes: Number(env.VITE_DOCUMENT_LINK_MINUTES || 15),
 
   // Optional UPI ID shown under the QR code.
   upiId: env.VITE_UPI_ID || '',

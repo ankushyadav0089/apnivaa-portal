@@ -235,3 +235,39 @@ test('upload tokens are hashed and compared in constant time', async () => {
   assert.equal(tokensMatch(`${token}x`, hash), false);
   assert.equal(tokensMatch('', hash), false);
 });
+
+test('document download signatures are verifiable and tamper-proof', async () => {
+  process.env.DATABASE_URL ||= 'postgres://test:test@127.0.0.1:5432/test';
+  process.env.IP_HASH_SECRET ||= 'test-secret-that-is-long-enough';
+  const { signDownloadUrl, downloadSignatureMatches } = await import(
+    '../src/security.js'
+  );
+  const expiresAt = Math.floor(Date.now() / 1000) + 900;
+  const signature = signDownloadUrl('document', 'abc-123', expiresAt);
+
+  assert.equal(
+    downloadSignatureMatches('document', 'abc-123', expiresAt, signature),
+    true,
+  );
+  assert.equal(
+    downloadSignatureMatches('proof', 'abc-123', expiresAt, signature),
+    false,
+  );
+  assert.equal(
+    downloadSignatureMatches('document', 'abc-124', expiresAt, signature),
+    false,
+  );
+  assert.equal(
+    downloadSignatureMatches('document', 'abc-123', expiresAt + 1, signature),
+    false,
+  );
+  assert.equal(
+    downloadSignatureMatches(
+      'document',
+      'abc-123',
+      expiresAt,
+      `${signature.slice(0, -1)}x`,
+    ),
+    false,
+  );
+});

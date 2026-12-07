@@ -1,13 +1,16 @@
 # Apnivaa — QR Payment & Document Upload
 
 A complete, mobile-first website for a fixed **₹999 UPI payment** followed by
-**private document upload**. It has **no admin panel, no login, no dashboard and
-no user accounts**.
+**private document upload**. Customers never create accounts. The owner gets a
+key-protected document console with short-lived, signed download links.
 
 - **Home** — explains the flow and the manual verification policy
 - **Payment & QR** — the same UPI QR for every customer, UTR entry and payment screenshot
 - **Document Upload** — name/mobile/email + multiple documents with upload progress
 - **Submission Success** — unique Submission ID, honest verification status and next steps
+- **Document access (`/manage`)** — private, operator-key-only list of submissions with expiring links to screenshots and documents
+
+Repo: <https://github.com/ankushyadav0089/apnivaa-portal>
 
 ## Payment policy (important)
 
@@ -127,6 +130,9 @@ both the UI and the server/database (`amount_paise = 99900`).
 | `UPLOAD_RATE_LIMIT_PER_HOUR` | Document uploads per IP, default `30` |
 | `TURNSTILE_SECRET_KEY` | Optional Cloudflare Turnstile secret |
 | `SERVE_CLIENT` | `true` to serve the built React app from Express |
+| `OPERATOR_KEY` | Secret key that unlocks `/manage`. Leave blank to disable the console |
+| `DOCUMENT_LINK_TTL_SECONDS` | Lifetime of a signed document link, default `900` (15 min) |
+| `DOCUMENT_LINK_SECRET` | Optional signing secret; defaults to `IP_HASH_SECRET` |
 
 ### Client (`client/.env`)
 
@@ -143,26 +149,51 @@ both the UI and the server/database (`amount_paise = 99900`).
 If Turnstile is enabled, set **both** the site key and secret key; otherwise the
 server will reject submissions because no captcha token is present.
 
-## Manual payment verification (no admin panel)
+## Owner document access (`/manage`)
 
-The operator tools are command-line/SQL only. There is intentionally no web
-admin UI.
+Customers cannot see other submissions and there is no customer login. The
+owner opens:
 
-### 1. Download the proof and documents
+```text
+https://your-domain/manage
+```
+
+and enters the **`OPERATOR_KEY`** set on the server. The key is sent in an
+`X-Operator-Key` header, never in the URL, and is stored only in the browser
+tab's `sessionStorage`.
+
+For every submission the console shows:
+
+- name, mobile, email, UTR, amount, dates and verification status
+- **Open link** / **Copy link** for the payment screenshot and every document
+- **Mark verified / rejected** with an optional verification note
+
+The download links are **signed HMAC URLs that expire after 15 minutes** by
+default (`DOCUMENT_LINK_TTL_SECONDS`). Files are streamed from private storage
+with `Content-Disposition: attachment`; the bucket/folder is never public. If a
+link leaks, it dies on its own. Open the submission again to generate a fresh
+link. `/manage` is also excluded in `robots.txt` and sends `noindex` headers.
+
+Set a long random key in production:
+
+```bash
+node -e "console.log('apv_' + require('crypto').randomBytes(24).toString('base64url'))"
+```
+
+### Command-line fallback
+
+If you prefer the terminal, the same files can be downloaded with:
 
 ```bash
 npm run verify:download -- APV-261207-QKURXJ
 ```
 
-This downloads the private payment screenshot and documents to
-`server/downloads/<submission-id>/`, using the same private storage credentials
-as the app. It works for both local and S3 storage.
+This writes the proof and documents to `server/downloads/<submission-id>/`.
 
-### 2. Check the bank statement
+### Check the bank statement, then mark the result
 
-Match the UTR, amount (₹999) and date. Do not rely on the screenshot alone.
-
-### 3. Mark the result
+Match the UTR, amount (₹999) and date. Do not rely on the screenshot alone. Use
+the buttons in `/manage`, or SQL:
 
 ```bash
 psql "$DATABASE_URL" -c "
@@ -175,8 +206,8 @@ psql "$DATABASE_URL" -c "
 ```
 
 For a rejection, use `payment_status = 'rejected'` and a clear
-`verification_note`. The success page will show the updated state when the
-customer refreshes it.
+`verification_note`. The success page shows the updated state when the customer
+refreshes it.
 
 Useful SQL:
 
@@ -275,6 +306,7 @@ add an SPA fallback rewrite to `index.html`.
 ## Security measures
 
 - Payment screenshots and documents are **never served from a public URL**
+- Owner file access uses HMAC-signed links that expire after 15 minutes and require the `OPERATOR_KEY`
 - Private S3 keys are random UUIDs; original filenames are sanitized and kept only in the database
 - File type is verified from **magic bytes**, not just the browser MIME type or extension
 - PDF, JPG, PNG, DOC and DOCX only; per-file and total size limits
@@ -300,8 +332,14 @@ All endpoints are under `/api`.
 | `POST` | `/submissions/payment` | rate limit + anti-spam | Create submission, upload screenshot, return Submission ID + upload token |
 | `POST` | `/submissions/:id/documents` | `X-Upload-Token` | Upload one or more documents |
 | `GET` | `/submissions/:id` | `X-Upload-Token` | Read status and document metadata (no file URLs) |
+| `GET` | `/manage/submissions` | `X-Operator-Key` | Owner-only list of submissions |
+| `GET` | `/manage/submissions/:id` | `X-Operator-Key` | Owner-only detail with signed file links |
+| `PATCH` | `/manage/submissions/:id` | `X-Operator-Key` | Mark payment verified/rejected with a note |
+| `GET` | `/files/:kind/:id` | Signed URL | Stream a private file; link expires |
 
-There is deliberately **no document download API** and **no admin API**.
+There is deliberately **no public document listing** and **no customer account
+API**. The only file access path is an expiring signed URL created from the
+operator console.
 
 ## What is stored
 
@@ -333,5 +371,5 @@ success page → private CLI download → manual verification update.
 - **No malware scanner is included.** For high-risk document traffic, scan uploads with ClamAV or a cloud malware scanning service before accepting.
 - **Rate limiting is in-memory.** For multi-instance deployments, use a shared store such as Redis.
 - **No data-retention automation is included.** Add a scheduled cleanup policy if documents should expire.
-- **No user account recovery.** Upload access is tied to the browser session token; the Submission ID + support contact is the recovery path. This is intentional under the “no accounts” requirement.
-- **No admin panel.** Verification is done with the CLI/SQL steps above.
+- **No customer accounts.** Upload access is tied to the browser session token; the Submission ID + support contact is the recovery path.
+- **The owner console is key-based, not a full admin panel.** There are no roles, audit log or team invites. Verification is done in `/manage` or with the CLI/SQL steps above.

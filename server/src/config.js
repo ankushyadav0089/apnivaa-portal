@@ -60,6 +60,11 @@ const config = {
     uploadPerHour: int(process.env.UPLOAD_RATE_LIMIT_PER_HOUR, 30),
   },
   serveClient: bool(process.env.SERVE_CLIENT, false),
+  operator: {
+    key: process.env.OPERATOR_KEY || '',
+    linkTtlSeconds: int(process.env.DOCUMENT_LINK_TTL_SECONDS, 900),
+    signingSecret: '',
+  },
   amountRupees: 999,
   amountPaise: 99900,
 };
@@ -73,6 +78,15 @@ if (!config.ipHashSecret) {
     throw new Error('IP_HASH_SECRET must be set in production.');
   }
   config.ipHashSecret = 'development-only-insecure-secret';
+}
+
+config.operator.signingSecret =
+  process.env.DOCUMENT_LINK_SECRET || config.ipHashSecret;
+
+if (config.isProduction && !config.operator.key) {
+  console.warn(
+    '[config] OPERATOR_KEY is not set. The private document console at /manage will stay disabled.',
+  );
 }
 
 if (config.isProduction && config.storage.driver !== 's3') {

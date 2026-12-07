@@ -3,6 +3,7 @@ import { Outlet, Route, Routes, useLocation } from 'react-router-dom';
 import SiteFooter from './components/SiteFooter';
 import SiteHeader from './components/SiteHeader';
 import Home from './pages/Home';
+import Manage from './pages/Manage';
 import NotFound from './pages/NotFound';
 import Payment from './pages/Payment';
 import Success from './pages/Success';
@@ -55,6 +56,7 @@ export default function App() {
           <Route path="payment" element={<Payment />} />
           <Route path="upload" element={<Upload />} />
           <Route path="success" element={<Success />} />
+          <Route path="manage" element={<Manage />} />
           <Route path="*" element={<NotFound />} />
         </Route>
       </Routes>

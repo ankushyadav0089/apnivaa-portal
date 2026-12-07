@@ -30,3 +30,26 @@ export function clientIp(req) {
     null
   );
 }
+
+export function operatorKeyMatches(provided) {
+  if (!config.operator.key) return false;
+  const actual = createHash('sha256').update(String(provided || '')).digest();
+  const expected = createHash('sha256')
+    .update(config.operator.key)
+    .digest();
+  return timingSafeEqual(actual, expected);
+}
+
+export function signDownloadUrl(kind, id, expiresAt) {
+  return createHmac('sha256', config.operator.signingSecret)
+    .update(`${kind}:${id}:${expiresAt}`)
+    .digest('base64url');
+}
+
+export function downloadSignatureMatches(kind, id, expiresAt, signature) {
+  if (!kind || !id || !expiresAt || !signature) return false;
+  const expected = Buffer.from(signDownloadUrl(kind, id, expiresAt));
+  const actual = Buffer.from(String(signature));
+  if (actual.length !== expected.length) return false;
+  return timingSafeEqual(actual, expected);
+}

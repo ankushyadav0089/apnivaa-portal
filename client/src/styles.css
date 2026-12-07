@@ -2975,3 +2975,223 @@ select {
     animation: none;
   }
 }
+
+/* ---------- Private document console (/manage) ---------- */
+.manage-page {
+  max-width: 1080px;
+}
+
+.manage-intro {
+  max-width: 70ch;
+  margin: 10px 0 26px;
+  color: var(--muted);
+}
+
+.manage-login {
+  max-width: 560px;
+  padding: clamp(20px, 4vw, 32px);
+}
+
+.manage-login h2 {
+  margin: 0 0 8px;
+}
+
+.manage-login p {
+  margin: 0 0 16px;
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+
+.manage-login .btn {
+  margin-top: 16px;
+}
+
+.manage-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 14px;
+}
+
+.manage-toolbar p {
+  flex: 1;
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.86rem;
+}
+
+.manage-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.manage-item {
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  background: var(--white);
+}
+
+.manage-item-head {
+  display: grid;
+  grid-template-columns: 168px minmax(0, 1.5fr) minmax(0, 1.1fr) auto;
+  gap: 14px;
+  align-items: center;
+  width: 100%;
+  padding: 14px 16px;
+  border: 0;
+  background: none;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.manage-item-head:hover {
+  background: var(--bg);
+}
+
+.manage-id {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 0.79rem;
+  font-weight: 750;
+  color: var(--blue-700);
+}
+
+.manage-name {
+  font-weight: 650;
+  overflow-wrap: anywhere;
+}
+
+.manage-name small {
+  display: block;
+  color: var(--muted);
+  font-size: 0.75rem;
+  font-weight: 500;
+}
+
+.manage-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.manage-count {
+  color: var(--muted);
+  font-size: 0.77rem;
+  white-space: nowrap;
+}
+
+.manage-item-body {
+  padding: 6px 16px 18px;
+  border-top: 1px solid var(--line-soft);
+  background: #fcfdff;
+}
+
+.manage-summary {
+  margin: 14px 0;
+}
+
+.manage-files h3 {
+  margin: 18px 0 8px;
+  color: var(--muted);
+  font-size: 0.73rem;
+  font-weight: 750;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.manage-file {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 9px;
+  margin-bottom: 8px;
+  padding: 9px 12px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--white);
+}
+
+.manage-file > span {
+  flex: 1;
+  min-width: 150px;
+  font-size: 0.87rem;
+  overflow-wrap: anywhere;
+}
+
+.manage-file small {
+  color: var(--muted);
+}
+
+.manage-loading {
+  color: var(--muted);
+  font-size: 0.86rem;
+}
+
+.manage-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 14px;
+  margin-top: 14px;
+}
+
+.manage-note {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 220px;
+  color: var(--ink-2);
+  font-size: 0.78rem;
+  font-weight: 650;
+}
+
+.manage-note input {
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  font: inherit;
+  font-weight: 400;
+}
+
+.manage-note input:focus {
+  border-color: var(--blue-500);
+  outline: 2px solid var(--blue-100);
+}
+
+.manage-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.manage-footnote {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  margin-top: 20px;
+  color: var(--muted);
+  font-size: 0.8rem;
+}
+
+.manage-footnote svg {
+  flex-shrink: 0;
+  margin-top: 2px;
+  color: var(--blue-600);
+}
+
+@media (max-width: 800px) {
+  .manage-item-head {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 6px;
+  }
+
+  .manage-count {
+    display: none;
+  }
+}

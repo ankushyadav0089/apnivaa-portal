@@ -8,6 +8,8 @@ import config from './config.js';
 import { query } from './db.js';
 import { ValidationError } from './errors.js';
 import submissionsRouter from './routes/submissions.js';
+import manageRouter from './routes/manage.js';
+import filesRouter from './routes/files.js';
 
 const app = express();
 
@@ -57,8 +59,8 @@ app.use(
       const normalized = origin.replace(/\/$/, '');
       return callback(null, config.clientOrigins.includes(normalized));
     },
-    methods: ['GET', 'POST', 'OPTIONS'],
-    allowedHeaders: ['Content-Type', 'X-Upload-Token'],
+    methods: ['GET', 'POST', 'PATCH', 'OPTIONS'],
+    allowedHeaders: ['Content-Type', 'X-Upload-Token', 'X-Operator-Key'],
     maxAge: 86400,
   }),
 );
@@ -81,6 +83,8 @@ app.get('/api/health', async (req, res) => {
 });
 
 app.use('/api/submissions', submissionsRouter);
+app.use('/api/manage', manageRouter);
+app.use('/api/files', filesRouter);
 
 app.use('/api', (req, res) => {
   res.status(404).json({ error: 'API endpoint not found.' });
